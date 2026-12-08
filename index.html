@@ -1,245 +1,215 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>আমার হিসাব খাতা</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার হিসাব খাতা</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
-  <div class="max-w-xl mx-auto p-4 pb-24">
-    <!-- Header -->
-    <header class="bg-indigo-600 text-white rounded-2xl p-5 shadow mb-4">
-      <h1 class="text-xl font-bold">আমার হিসাব খাতা</h1>
-      <p class="text-indigo-100 text-sm mt-1">আয়, ব্যয় ও বর্তমান ব্যালেন্স ট্র্যাকার</p>
-      <div class="grid grid-cols-3 gap-2 mt-4 text-center">
-        <div class="bg-white/15 rounded-xl p-2.5">
-          <div class="text-xs text-indigo-100">মোট আয়</div>
-          <div id="totalIncome" class="text-base font-bold mt-0.5">৳০</div>
-        </div>
-        <div class="bg-white/15 rounded-xl p-2.5">
-          <div class="text-xs text-indigo-100">মোট ব্যয়</div>
-          <div id="totalExpense" class="text-base font-bold mt-0.5">৳০</div>
-        </div>
-        <div class="bg-white/15 rounded-xl p-2.5">
-          <div class="text-xs text-indigo-100">ব্যালেন্স</div>
-          <div id="netBalance" class="text-base font-bold mt-0.5">৳০</div>
-        </div>
-      </div>
-    </header>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-10">
 
-    <!-- Navigation Tabs -->
-    <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl shadow-sm mb-4">
-      <button id="btnTabList" onclick="switchTab('list')" class="py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition">
-        হিসাবের তালিকা
-      </button>
-      <button id="btnTabAdd" onclick="switchTab('add')" class="py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
-        নতুন যোগ করুন
-      </button>
+    <div class="max-w-md mx-auto p-4">
+        <header class="bg-indigo-600 text-white p-4 rounded-2xl shadow-lg mb-4 text-center">
+            <h1 class="text-2xl font-bold">আমার হিসাব খাতা</h1>
+            <p class="text-sm opacity-90">আয়, ব্যয় ও জমার হিসাব ট্র্যাকার</p>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-3 gap-2 mb-6">
+            <div class="bg-white p-3 rounded-xl shadow text-center border-t-4 border-green-500">
+                <p class="text-xs text-slate-500">মোট আয়</p>
+                <p id="totalIncomeDisplay" class="text-lg font-bold text-green-600">৳0</p>
+            </div>
+            <div class="bg-white p-3 rounded-xl shadow text-center border-t-4 border-red-500">
+                <p class="text-xs text-slate-500">মোট ব্যয়</p>
+                <p id="totalExpenseDisplay" class="text-lg font-bold text-red-600">৳0</p>
+            </div>
+            <div class="bg-white p-3 rounded-xl shadow text-center border-t-4 border-blue-500">
+                <p class="text-xs text-slate-500">বর্তমান ব্যালেন্স</p>
+                <p id="netBalanceDisplay" class="text-lg font-bold text-indigo-600">৳0</p>
+            </div>
+        </div>
+
+        <!-- Special Tracking Cards -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-2xl shadow">
+                <p class="text-xs opacity-90 font-medium">ইব্রাহিমের জমা</p>
+                <p id="ibrahimTotalDisplay" class="text-xl font-bold mt-1">৳0</p>
+            </div>
+            <div class="bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-4 rounded-2xl shadow">
+                <p class="text-xs opacity-90 font-medium">জমানো টাকা (Savings)</p>
+                <p id="savingsTotalDisplay" class="text-xl font-bold mt-1">৳0</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex bg-slate-200 p-1 rounded-xl mb-4">
+            <button onclick="switchTab('list')" id="btnTabList" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow">হিসাবের তালিকা</button>
+            <button onclick="switchTab('add')" id="btnTabAdd" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600">নতুন যোগ করুন</button>
+        </div>
+
+        <!-- Tab 1: Transaction List -->
+        <div id="tabList" class="space-y-4">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="font-bold text-slate-700">সকল এন্ট্রি</h2>
+                <button onclick="clearAllData()" class="text-xs text-red-500 hover:underline">সব মুছুন</button>
+            </div>
+            <div id="transactionContainer" class="space-y-2">
+                <!-- Transactions will appear here -->
+            </div>
+        </div>
+
+        <!-- Tab 2: Add Transaction Form -->
+        <div id="tabAdd" class="hidden bg-white p-4 rounded-2xl shadow space-y-4">
+            <h2 class="font-bold text-slate-700 border-b pb-2">নতুন হিসাব যোগ করুন</h2>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ক্যাটাগরি</label>
+                <select id="transCategory" class="w-full p-2 border rounded-lg bg-slate-50 text-sm">
+                    <option value="income">সাধারণ আয়</option>
+                    <option value="expense">সাধারণ খরচ</option>
+                    <option value="additional">এডিশনাল খরচ</option>
+                    <option value="ibrahim_dep">ইব্রাহিমের জমা</option>
+                    <option value="savings">জমানো টাকা (Savings)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">বিবরণ</label>
+                <input type="text" id="transDescription" placeholder="যেমন: বাজার, বেতন, ইব্রাহিম" class="w-full p-2 border rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">টাকার পরিমাণ (টাকায়)</label>
+                <input type="number" id="transAmount" placeholder="500" class="w-full p-2 border rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ</label>
+                <input type="date" id="transDate" class="w-full p-2 border rounded-lg text-sm">
+            </div>
+            <button onclick="saveTransaction()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-indigo-700 transition">সংরক্ষণ করুন</button>
+        </div>
     </div>
 
-    <!-- Tab 1: Transactions List -->
-    <section id="tab-list" class="tab-pane space-y-3">
-      <div class="flex items-center justify-between bg-white px-4 py-3 rounded-xl shadow-sm">
-        <span class="text-sm font-medium text-slate-600">সব এন্ট্রি</span>
-        <button onclick="clearAllData()" class="text-xs text-rose-600 hover:underline font-medium">সব মুছুন</button>
-      </div>
-      <div id="transactionList" class="space-y-2.5"></div>
-    </section>
+    <script>
+        let transactions = JSON.parse(localStorage.getItem('myFinanceData')) || [];
+        document.getElementById('transDate').valueAsDate = new Date();
 
-    <!-- Tab 2: Add / Edit Transaction Form -->
-    <section id="tab-add" class="tab-pane hidden space-y-4">
-      <form id="transactionForm" onsubmit="handleSaveTransaction(event)" class="bg-white rounded-2xl p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 id="formTitle" class="text-lg font-bold text-slate-800">নতুন হিসাব যোগ করুন</h2>
-          <button type="button" onclick="resetFormAndGoList()" class="text-xs text-slate-500 hover:text-slate-700">বাতিল</button>
-        </div>
+        function switchTab(tab) {
+            const tabList = document.getElementById('tabList');
+            const tabAdd = document.getElementById('tabAdd');
+            const btnList = document.getElementById('btnTabList');
+            const btnAdd = document.getElementById('btnTabAdd');
 
-        <input type="hidden" id="editId" />
-
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">ধরন</label>
-          <select id="type" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="expense">ব্যয় (খরচ)</option>
-            <option value="income">আয় (জমা)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">বিবরণ / খাত</label>
-          <input type="text" id="title" required placeholder="যেমন: বাজার, বেতন, যাতায়াত..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">টাকার পরিমাণ</label>
-          <input type="number" id="amount" required min="0.01" step="any" placeholder="যেমন: 500" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">তারিখ</label>
-          <input type="date" id="date" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow transition">
-          সংরক্ষণ করুন
-        </button>
-      </form>
-    </section>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'my_finance_app_transactions_v1';
-    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-
-    function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-    }
-
-    function formatMoney(num) {
-      const n = Number(num) || 0;
-      return '৳' + n.toLocaleString('bn-BD');
-    }
-
-    function switchTab(tabName) {
-      const listPane = document.getElementById('tab-list');
-      const addPane = document.getElementById('tab-add');
-      const btnList = document.getElementById('btnTabList');
-      const btnAdd = document.getElementById('btnTabAdd');
-
-      if (tabName === 'add') {
-        listPane.classList.add('hidden');
-        addPane.classList.remove('hidden');
-        btnAdd.className = 'py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition';
-        btnList.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
-        if (!document.getElementById('date').value) {
-          document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            if (tab === 'list') {
+                tabList.classList.remove('hidden');
+                tabAdd.classList.add('hidden');
+                btnList.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow';
+                btnAdd.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600';
+                renderTransactions();
+            } else {
+                tabList.classList.add('hidden');
+                tabAdd.classList.remove('hidden');
+                btnAdd.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow';
+                btnList.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600';
+            }
         }
-      } else {
-        addPane.classList.add('hidden');
-        listPane.classList.remove('hidden');
-        btnList.className = 'py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition';
-        btnAdd.className = 'py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+
+        function saveTransaction() {
+            const category = document.getElementById('transCategory').value;
+            const description = document.getElementById('transDescription').value.trim();
+            const amount = parseFloat(document.getElementById('transAmount').value);
+            const date = document.getElementById('transDate').value;
+
+            if (!description || isNaN(amount) || amount <= 0) {
+                alert('অনুগ্রহ করে সঠিক বিবরণ এবং পরিমাণ লিখুন।');
+                return;
+            }
+
+            const newTx = {
+                id: Date.now(),
+                category,
+                description,
+                amount,
+                date
+            };
+
+            transactions.unshift(newTx);
+            localStorage.setItem('myFinanceData', JSON.stringify(transactions));
+
+            document.getElementById('transDescription').value = '';
+            document.getElementById('transAmount').value = '';
+
+            switchTab('list');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            localStorage.setItem('myFinanceData', JSON.stringify(transactions));
+            renderTransactions();
+        }
+
+        function clearAllData() {
+            if (confirm('আপনি কি সব হিসাব মুছে ফেলতে চান?')) {
+                transactions = [];
+                localStorage.removeItem('myFinanceData');
+                renderTransactions();
+            }
+        }
+
+        function renderTransactions() {
+            const container = document.getElementById('transactionContainer');
+            container.innerHTML = '';
+
+            let totalInc = 0;
+            let totalExp = 0;
+            let totalIbrahim = 0;
+            let totalSavings = 0;
+
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-sm shadow">কোনো হিসাব যোগ করা হয়নি।</div>';
+            }
+
+            const categoryLabels = {
+                income: { label: 'আয়', color: 'text-green-600 bg-green-50 border-green-200' },
+                expense: { label: 'খরচ', color: 'text-red-600 bg-red-50 border-red-200' },
+                additional: { label: 'এডিশনাল খরচ', color: 'text-amber-600 bg-amber-50 border-amber-200' },
+                ibrahim_dep: { label: 'ইব্রাহিমের জমা', color: 'text-blue-600 bg-blue-50 border-blue-200' },
+                savings: { label: 'জমানো টাকা', color: 'text-purple-600 bg-purple-50 border-purple-200' }
+            };
+
+            transactions.forEach(t => {
+                const amount = parseFloat(t.amount) || 0;
+                if (t.category === 'income') totalInc += amount;
+                if (t.category === 'expense' || t.category === 'additional') totalExp += amount;
+                if (t.category === 'ibrahim_dep') totalIbrahim += amount;
+                if (t.category === 'savings') totalSavings += amount;
+
+                const catInfo = categoryLabels[t.category] || { label: '', color: 'text-slate-600 bg-slate-50 border-slate-200' };
+
+                const card = document.createElement('div');
+                card.className = `bg-white p-3 rounded-xl shadow border-l-4 flex justify-between items-center ${catInfo.color.split(' ')[1].replace('bg-', 'border-')}`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${catInfo.color}">${catInfo.label}</span>
+                            <span class="text-xs text-slate-400">${t.date}</span>
+                        </div>
+                        <p class="font-semibold text-slate-800 mt-1">${t.description}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-sm ${t.category === 'income' ? 'text-green-600' : 'text-slate-700'}">৳${amount.toLocaleString()}</p>
+                        <button onclick="deleteTransaction(${t.id})" class="text-red-400 hover:text-red-600 text-xs mt-1">মুছুন</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('totalIncomeDisplay').innerText = `৳${totalInc.toLocaleString()}`;
+            document.getElementById('totalExpenseDisplay').innerText = `৳${totalExp.toLocaleString()}`;
+            document.getElementById('netBalanceDisplay').innerText = `৳${(totalInc - totalExp).toLocaleString()}`;
+            document.getElementById('ibrahimTotalDisplay').innerText = `৳${totalIbrahim.toLocaleString()}`;
+            document.getElementById('savingsTotalDisplay').innerText = `৳${totalSavings.toLocaleString()}`;
+        }
+
         renderTransactions();
-      }
-    }
-
-    function resetFormAndGoList() {
-      document.getElementById('transactionForm').reset();
-      document.getElementById('editId').value = '';
-      document.getElementById('formTitle').textContent = 'নতুন হিসাব যোগ করুন';
-      switchTab('list');
-    }
-
-    function handleSaveTransaction(e) {
-      e.preventDefault();
-      const editId = document.getElementById('editId').value;
-      const type = document.getElementById('type').value;
-      const title = document.getElementById('title').value.trim();
-      const amount = parseFloat(document.getElementById('amount').value);
-      const date = document.getElementById('date').value;
-
-      if (!title || isNaN(amount) || amount <= 0) return;
-
-      if (editId) {
-        transactions = transactions.map(item =>
-          item.id === editId ? { ...item, type, title, amount, date } : item
-        );
-      } else {
-        transactions.unshift({
-          id: Date.now().toString(),
-          type,
-          title,
-          amount,
-          date
-        });
-      }
-
-      saveToStorage();
-      updateSummary();
-      resetFormAndGoList();
-    }
-
-    function editTransaction(id) {
-      const item = transactions.find(t => t.id === id);
-      if (!item) return;
-      document.getElementById('editId').value = item.id;
-      document.getElementById('type').value = item.type;
-      document.getElementById('title').value = item.title;
-      document.getElementById('amount').value = item.amount;
-      document.getElementById('date').value = item.date;
-      document.getElementById('formTitle').textContent = 'হিসাব সম্পাদনা করুন';
-      switchTab('add');
-    }
-
-    function deleteTransaction(id) {
-      transactions = transactions.filter(t => t.id !== id);
-      saveToStorage();
-      updateSummary();
-      renderTransactions();
-    }
-
-    function clearAllData() {
-      if (!transactions.length) return;
-      transactions = [];
-      saveToStorage();
-      updateSummary();
-      renderTransactions();
-    }
-
-    function updateSummary() {
-      const income = transactions
-        .filter(t => t.type === 'income')
-        .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-      const expense = transactions
-        .filter(t => t.type === 'expense')
-        .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-      const balance = income - expense;
-
-      document.getElementById('totalIncome').textContent = formatMoney(income);
-      document.getElementById('totalExpense').textContent = formatMoney(expense);
-      document.getElementById('netBalance').textContent = formatMoney(balance);
-    }
-
-    function renderTransactions() {
-      const container = document.getElementById('transactionList');
-      if (!transactions.length) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm shadow-sm">
-            এখনো কোনো হিসাব যোগ করা হয়নি। উপরের <strong>"নতুন যোগ করুন"</strong> ট্যাবে চাপুন।
-          </div>`;
-        return;
-      }
-
-      container.innerHTML = transactions.map(t => {
-        const isIncome = t.type === 'income';
-        return `
-          <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between gap-3">
-            <div>
-              <div class="font-semibold text-slate-800">${escapeHtml(t.title)}</div>
-              <div class="text-xs text-slate-400 mt-0.5">${t.date || ''} • ${isIncome ? 'আয়' : 'ব্যয়'}</div>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
-                ${isIncome ? '+' : '-'}${formatMoney(t.amount)}
-              </span>
-              <button onclick="editTransaction('${t.id}')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">এডিট</button>
-              <button onclick="deleteTransaction('${t.id}')" class="text-xs px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">মুছুন</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    document.getElementById('date').value = new Date().toISOString().split('T')[0];
-    updateSummary();
-    renderTransactions();
-  </script>
+    </script>
 </body>
 </html>
