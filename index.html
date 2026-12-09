@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="আমার হিসাব" />
   <meta name="theme-color" content="#0f172a" />
 
-  <!-- Custom App Icon for iOS Home Screen (Inline SVG Data URI) -->
+  <!-- Custom App Icon for iOS Home Screen -->
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23059669'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='56' font-weight='bold' fill='white'%3ESAR%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
@@ -89,9 +89,13 @@
   <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md safe-top">
     <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-inner">
-          ৳
-        </div>
+        <label for="logoPhotoInput" title="লোগোতে আপনার ছবি সেট করতে ট্যাপ করুন"
+          class="relative cursor-pointer w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-xl shadow-inner overflow-hidden group shrink-0">
+          <img id="headerLogoImg" alt="আমার হিসাব লোগো" class="hidden w-full h-full object-cover" />
+          <span id="headerLogoFallback">৳</span>
+          <span class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[9px] font-bold">ছবি</span>
+        </label>
+        <input type="file" id="logoPhotoInput" accept="image/*" onchange="handleLogoPhotoUpload(event)" class="hidden" />
         <div>
           <h1 class="text-lg font-bold leading-tight tracking-tight">আমার হিসাব</h1>
           <p class="text-[11px] text-slate-300 leading-none">আয়, ব্যয় ও ধার ব্যবস্থাপনা</p>
@@ -122,7 +126,7 @@
     <!-- ==================== TAB 1: DASHBOARD (হোম) ==================== -->
     <section id="tab-dashboard" class="tab-pane space-y-4">
 
-      <!-- Primary Net Balance Card (টোটাল অ্যামাউন্ট = মোট ইনকাম - পার্সোনাল খরচ) -->
+      <!-- Primary Net Balance Card -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-5 shadow-lg border border-slate-800">
         <div class="flex items-start justify-between">
           <div>
@@ -159,7 +163,7 @@
         </div>
       </div>
 
-      <!-- Core Category Summary Cards (5 Categories in Clean Grid) -->
+      <!-- Core Category Summary Cards Grid -->
       <div class="grid grid-cols-2 gap-3">
         <!-- 1. Income Source -->
         <div onclick="filterAndGoHistory('income')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-slate-100 hover:border-emerald-200 active:scale-[0.98] transition">
@@ -175,21 +179,25 @@
           <p id="totalIncomeDisplay" class="text-lg font-bold text-slate-900 mt-0.5">0 SAR</p>
         </div>
 
-        <!-- 2. Personal Expense (Auto-connected to Total Balance) -->
-        <div onclick="filterAndGoHistory('personal')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-purple-100 hover:border-purple-300 active:scale-[0.98] transition">
+        <!-- 2. Personal Expense & Budget (Deducts from Personal Budget & Main Balance) -->
+        <div onclick="openPersonalModal()" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-purple-100 hover:border-purple-300 active:scale-[0.98] transition">
           <div class="flex items-center justify-between mb-2">
             <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </span>
-            <span class="text-[11px] font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">পার্সোনাল (−)</span>
+            <span class="text-[11px] font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">বাজেট/খরচ</span>
           </div>
           <p class="text-xs text-slate-500">মোট পার্সোনাল খরচ</p>
           <p id="totalPersonalDisplay" class="text-lg font-bold text-purple-700 mt-0.5">0 SAR</p>
+          <div class="mt-1.5 pt-1.5 border-t border-purple-50 flex items-center justify-between text-[10px]">
+            <span class="text-slate-500">বাজেট: <strong id="personalBudgetMini" class="text-slate-700">0 SAR</strong></span>
+            <span class="text-emerald-600 font-bold">বাকি: <span id="personalRemainingMini">0 SAR</span></span>
+          </div>
         </div>
 
-        <!-- 3. Family Remittance (Separate Tab Shortcut) -->
+        <!-- 3. Family Remittance -->
         <div onclick="openFamilyTab()" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-blue-100 hover:border-blue-300 active:scale-[0.98] transition">
           <div class="flex items-center justify-between mb-2">
             <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -203,7 +211,7 @@
           <p id="totalFamilyDisplay" class="text-lg font-bold text-blue-700 mt-0.5">0 SAR</p>
         </div>
 
-        <!-- 4. Savings (সেভিং) -->
+        <!-- 4. Savings (Independent Savings Deposits) -->
         <div onclick="filterAndGoHistory('savings')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-teal-100 hover:border-teal-300 active:scale-[0.98] transition">
           <div class="flex items-center justify-between mb-2">
             <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
@@ -217,7 +225,7 @@
           <p id="totalSavingsCardDisplay" class="text-lg font-bold text-teal-700 mt-0.5">0 SAR</p>
         </div>
 
-        <!-- 5. Additional / House Construction Expense (এডিশনাল / ঘরবাড়ি কাজ) -->
+        <!-- 5. Additional / Home Repair Expense (বাড়ি মেরামত এডিশনাল খরচ) -->
         <div onclick="filterAndGoHistory('additional')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-orange-100 hover:border-orange-300 active:scale-[0.98] transition">
           <div class="flex items-center justify-between mb-2">
             <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
@@ -227,11 +235,11 @@
             </span>
             <span class="text-[11px] font-medium text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full">এডিশনাল</span>
           </div>
-          <p class="text-xs text-slate-500">ঘরবাড়ি / এডিশনাল খরচ</p>
+          <p class="text-xs text-slate-500">বাড়ি মেরামত এডিশনাল খরচ</p>
           <p id="totalAdditionalCardDisplay" class="text-lg font-bold text-orange-700 mt-0.5">0 SAR</p>
         </div>
 
-        <!-- 6. Ibrahim's Deposit (ইব্রাহিমের জমা) -->
+        <!-- 6. Ibrahim's Deposit -->
         <div onclick="filterAndGoHistory('ibrahim')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 hover:border-indigo-300 active:scale-[0.98] transition">
           <div class="flex items-center justify-between mb-2">
             <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
@@ -245,7 +253,38 @@
           <p id="totalIbrahimCardDisplay" class="text-lg font-bold text-indigo-700 mt-0.5">0 SAR</p>
         </div>
 
-        <!-- 7. Loans Overview (Full Width Card) -->
+        <!-- 7. Mess / Shared Meal Expense Card (2 Members) -->
+        <div onclick="openMessModal()" class="col-span-2 cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-cyan-200 hover:border-cyan-400 active:scale-[0.98] transition">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-bold text-slate-900">মেস খাবার / বাজার খরচ (২ জন)</p>
+                  <span class="text-[10px] font-bold bg-cyan-50 text-cyan-700 px-2 py-0.5 rounded-full border border-cyan-100">হিসাব দেখুন →</span>
+                </div>
+                <p class="text-[11px] text-slate-500">মোট মেস খরচ: <strong id="messTotalDash" class="text-cyan-800">0 SAR</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <div class="bg-cyan-50/60 rounded-xl px-3 py-2 border border-cyan-100/80">
+              <span id="messP1NameDash" class="text-[11px] font-semibold text-slate-600 block truncate">১ম জন (আমি)</span>
+              <span id="messP1TotalDash" class="text-sm font-bold text-cyan-900">0 SAR</span>
+            </div>
+            <div class="bg-sky-50/60 rounded-xl px-3 py-2 border border-sky-100/80">
+              <span id="messP2NameDash" class="text-[11px] font-semibold text-slate-600 block truncate">২য় জন (সঙ্গী)</span>
+              <span id="messP2TotalDash" class="text-sm font-bold text-sky-900">0 SAR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Loans Overview (Full Width Card) -->
         <div onclick="switchTab('loans')" class="col-span-2 cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-slate-100 hover:border-amber-200 active:scale-[0.98] transition flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -272,15 +311,20 @@
       </div>
 
       <!-- Quick Add Action Buttons -->
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         <button onclick="openAddWithPreset('family')"
           class="py-3 px-2 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-xs shadow-md shadow-blue-600/20 flex items-center justify-center text-center transition">
           + ফ্যামিলি খরচ
         </button>
 
+        <button onclick="openMessModal()"
+          class="py-3 px-2 rounded-2xl bg-cyan-600 hover:bg-cyan-700 active:scale-[0.99] text-white font-semibold text-xs shadow-md shadow-cyan-600/20 flex items-center justify-center text-center transition">
+          + মেস খাবার খরচ
+        </button>
+
         <button onclick="openAddWithPreset('additional')"
           class="py-3 px-2 rounded-2xl bg-orange-600 hover:bg-orange-700 active:scale-[0.99] text-white font-semibold text-xs shadow-md shadow-orange-600/20 flex items-center justify-center text-center transition">
-          + এডিশনাল কাজ
+          + বাড়ি মেরামত এডিশনাল খরচ
         </button>
 
         <button onclick="openAddWithPreset('ibrahim')"
@@ -317,9 +361,9 @@
         <form id="transactionForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
           <input type="hidden" id="editTxId" value="" />
 
-          <!-- Category Selector Grid (8 Options including Additional & Ibrahim) -->
+          <!-- Draft Category Selector Cards -->
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-2">হিসাবের ধরন নির্বাচন করুন</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">হিসাবের ধরন নির্বাচন করুন (খসড়া কার্ড)</label>
             <div class="grid grid-cols-2 gap-2" id="typeSelectorGrid">
               <button type="button" data-type="family" onclick="selectTxType('family')"
                 class="tx-type-btn p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-left transition flex items-center gap-2.5">
@@ -344,7 +388,7 @@
                 <span class="w-3 h-3 rounded-full bg-purple-500 shrink-0"></span>
                 <div>
                   <div class="text-xs font-bold">পার্সোনাল খরচ</div>
-                  <div class="text-[10px] opacity-75">টোটাল থেকে অটো মাইনাস (−)</div>
+                  <div class="text-[10px] opacity-75">বাজেট ও মেইন থেকে (−)</div>
                 </div>
               </button>
 
@@ -361,7 +405,7 @@
                 class="tx-type-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 text-left transition flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full bg-orange-500 shrink-0"></span>
                 <div>
-                  <div class="text-xs font-bold">এডিশনাল / ঘরবাড়ি কাজ</div>
+                  <div class="text-xs font-bold">বাড়ি মেরামত এডিশনাল খরচ</div>
                   <div class="text-[10px] opacity-75">বিশেষ কাজের আলাদা খসড়া</div>
                 </div>
               </button>
@@ -375,6 +419,15 @@
                 </div>
               </button>
 
+              <button type="button" data-type="mess" onclick="selectTxType('mess')"
+                class="tx-type-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 text-left transition flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-cyan-500 shrink-0"></span>
+                <div>
+                  <div class="text-xs font-bold">মেস খাবার খরচ (২ জন)</div>
+                  <div class="text-[10px] opacity-75">বাজার ও খাবারের ভাগ</div>
+                </div>
+              </button>
+
               <button type="button" data-type="loan_given" onclick="selectTxType('loan_given')"
                 class="tx-type-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 text-left transition flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
@@ -385,7 +438,7 @@
               </button>
 
               <button type="button" data-type="loan_taken" onclick="selectTxType('loan_taken')"
-                class="tx-type-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 text-left transition flex items-center gap-2.5">
+                class="col-span-2 tx-type-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 text-left transition flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
                 <div>
                   <div class="text-xs font-bold">ধার নেওয়া (দেবো)</div>
@@ -394,6 +447,21 @@
               </button>
             </div>
             <input type="hidden" id="txType" value="family" />
+          </div>
+
+          <!-- Mess Member Selector (Shown only when 'mess' is selected) -->
+          <div id="messMemberSelectBox" class="hidden p-3.5 rounded-2xl bg-cyan-50 border border-cyan-200 space-y-2">
+            <label class="block text-xs font-bold text-cyan-900">মেসের এই খরচটি কে করেছেন?</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer flex items-center gap-2 bg-white p-2.5 rounded-xl border border-cyan-200">
+                <input type="radio" name="messPayer" value="p1" checked class="accent-cyan-600" />
+                <span id="formMessP1Label" class="text-xs font-bold text-slate-800 truncate">১ম জন (আমি)</span>
+              </label>
+              <label class="cursor-pointer flex items-center gap-2 bg-white p-2.5 rounded-xl border border-cyan-200">
+                <input type="radio" name="messPayer" value="p2" class="accent-cyan-600" />
+                <span id="formMessP2Label" class="text-xs font-bold text-slate-800 truncate">২য় জন (সঙ্গী)</span>
+              </label>
+            </div>
           </div>
 
           <!-- Full Calendar Date, Month & Year Picker -->
@@ -407,11 +475,9 @@
               </span>
             </div>
 
-            <!-- Native Full Calendar Input -->
             <input type="date" id="txDate" min="2000-01-01" max="2099-12-31" required onchange="syncDropdownsFromDateInput()"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-bold text-slate-900 transition" />
 
-            <!-- Quick Day / Month / Year Dropdown Selectors synced with Calendar -->
             <div class="grid grid-cols-3 gap-2 pt-1">
               <div>
                 <label for="calDaySelect" class="block text-[10px] font-semibold text-slate-500 mb-0.5">দিন (Day)</label>
@@ -441,7 +507,7 @@
               class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-lg font-bold text-slate-900 transition" />
           </div>
 
-          <!-- Description / Person / Source -->
+          <!-- Description / Item Bought -->
           <div>
             <label id="txNoteLabel" for="txNote" class="block text-xs font-semibold text-slate-700 mb-1.5">ফ্যামিলি / দেশে পাঠানোর বিবরণ</label>
             <input type="text" id="txNote" required placeholder="যেমন: আব্বুর একাউন্টে / বিকাশে পাঠানো"
@@ -459,7 +525,6 @@
 
     <!-- ==================== TAB 3: FAMILY REMITTANCE (ফ্যামিলি / দেশে পাঠানো) ==================== -->
     <section id="tab-family" class="tab-pane hidden space-y-4">
-      <!-- Top Summary & Year/Month Filter for Family Remittance -->
       <div class="rounded-3xl bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 text-white p-5 shadow-md">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -472,7 +537,6 @@
           </button>
         </div>
 
-        <!-- Year & Month Filter Dropdowns -->
         <div class="mt-4 pt-3 border-t border-white/15 grid grid-cols-2 gap-2">
           <div>
             <label for="familyYearFilter" class="block text-[11px] text-blue-200 mb-1">বছর (Year):</label>
@@ -491,15 +555,11 @@
         </div>
       </div>
 
-      <!-- Month-wise Grouped Date List Container -->
-      <div id="familyGroupedListContainer" class="space-y-4">
-        <!-- Populated dynamically with Month Header + Monthly Subtotal + Date-by-date list -->
-      </div>
+      <div id="familyGroupedListContainer" class="space-y-4"></div>
     </section>
 
     <!-- ==================== TAB 4: LOAN TRACKER (ধারের হিসাব) ==================== -->
     <section id="tab-loans" class="tab-pane hidden space-y-4">
-      <!-- Loan Summary Header -->
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
           <span class="text-xs font-medium text-emerald-700 block">মোট পাবো (Receivable)</span>
@@ -513,7 +573,6 @@
         </div>
       </div>
 
-      <!-- Active Loans List -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-bold text-slate-900 text-sm">চলমান ধারের তালিকা</h3>
@@ -521,32 +580,24 @@
             + নতুন ধার
           </button>
         </div>
-        <div id="activeLoansList" class="space-y-3">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="activeLoansList" class="space-y-3"></div>
       </div>
 
-      <!-- Settled Loans List -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <h3 class="font-bold text-slate-700 text-sm mb-3">পরিশোধিত ধার (Paid / Settled)</h3>
-        <div id="settledLoansList" class="space-y-2">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="settledLoansList" class="space-y-2"></div>
       </div>
     </section>
 
     <!-- ==================== TAB 5: ALL HISTORY & BACKUP (সকল হিসাব ও সেটিংস) ==================== -->
     <section id="tab-history" class="tab-pane hidden space-y-4">
-      <!-- Year + Month Dropdown + Search + Category Filter -->
       <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-3">
         <div class="grid grid-cols-2 gap-2">
-          <!-- Year Filter Dropdown -->
           <select id="historyYearFilter" onchange="renderHistory()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500">
             <option value="all">সব বছর (All Years)</option>
           </select>
 
-          <!-- Month Filter Dropdown -->
           <select id="historyMonthFilter" onchange="renderHistory()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-500">
             <option value="all">সব মাস (All Months)</option>
@@ -558,25 +609,23 @@
 
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="historyFilterPills">
           <button onclick="setHistoryFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">সকল হিসাব</button>
+          <button onclick="setHistoryFilter('mess')" data-filter="mess" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">মেস খাবার খরচ</button>
           <button onclick="setHistoryFilter('family')" data-filter="family" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">ফ্যামিলি খরচ</button>
           <button onclick="setHistoryFilter('income')" data-filter="income" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">ইনকাম</button>
           <button onclick="setHistoryFilter('personal')" data-filter="personal" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">পার্সোনাল খরচ</button>
           <button onclick="setHistoryFilter('savings')" data-filter="savings" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">সেভিং (Savings)</button>
-          <button onclick="setHistoryFilter('additional')" data-filter="additional" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">এডিশনাল / ঘরবাড়ি</button>
+          <button onclick="setHistoryFilter('additional')" data-filter="additional" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">বাড়ি মেরামত এডিশনাল খরচ</button>
           <button onclick="setHistoryFilter('ibrahim')" data-filter="ibrahim" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">ইব্রাহিমের জমা</button>
           <button onclick="setHistoryFilter('loan')" data-filter="loan" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">ধার হিসাব</button>
         </div>
       </div>
 
-      <!-- Filtered Transactions List -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
           <h3 class="font-bold text-slate-800 text-sm">তারিখ অনুযায়ী লেনদেনের তালিকা</h3>
           <span id="filteredTotalBadge" class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full">মোট: 0 SAR</span>
         </div>
-        <div id="fullHistoryList" class="divide-y divide-slate-100">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="fullHistoryList" class="divide-y divide-slate-100"></div>
       </div>
 
       <!-- Data Backup & Restore -->
@@ -598,7 +647,6 @@
           </label>
         </div>
 
-        <!-- Reset Data Confirmation Area -->
         <div class="pt-2 border-t border-slate-100">
           <button id="resetInitBtn" onclick="toggleResetConfirm(true)" class="text-xs font-semibold text-rose-600 hover:underline">
             সব ডেটা মুছে ফেলুন (Reset App)
@@ -613,7 +661,6 @@
         </div>
       </div>
 
-      <!-- iPhone Home Screen Instruction Card -->
       <div class="bg-emerald-50/80 rounded-2xl p-4 border border-emerald-100 text-xs text-emerald-900 space-y-1.5">
         <div class="font-bold flex items-center gap-1.5">
           <span>📱 iPhone-এ অ্যাপ হিসেবে সেভ করার নিয়ম:</span>
@@ -625,6 +672,177 @@
     </section>
 
   </main>
+
+  <!-- ==================== MODAL 1: PERSONAL BUDGET & EXPENSE ROOM ==================== -->
+  <div id="personalModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">পার্সোনাল বাজেট ও খরচের ঘর</h3>
+          <p class="text-[11px] text-slate-500">খরচ করলে পার্সোনাল বাজেট ও মেইন ব্যালেন্স উভয় থেকেই কমবে</p>
+        </div>
+        <button onclick="closePersonalModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Budget Status Cards -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-purple-50 border border-purple-100 rounded-2xl p-3">
+          <span class="text-[10px] font-semibold text-purple-700 block">মোট বরাদ্দ বাজেট</span>
+          <span id="modalPersonalBudgetTotal" class="text-sm font-bold text-purple-900 mt-0.5 block">0 SAR</span>
+        </div>
+        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3">
+          <span class="text-[10px] font-semibold text-rose-700 block">মোট খরচ হয়েছে</span>
+          <span id="modalPersonalSpentTotal" class="text-sm font-bold text-rose-800 mt-0.5 block">0 SAR</span>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3">
+          <span class="text-[10px] font-semibold text-emerald-700 block">অবশিষ্ট বাজেট</span>
+          <span id="modalPersonalRemainingTotal" class="text-sm font-bold text-emerald-800 mt-0.5 block">0 SAR</span>
+        </div>
+      </div>
+
+      <!-- Set or Add Personal Budget -->
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2">
+        <label class="block text-xs font-bold text-slate-800">পার্সোনাল বাজেটে টাকা যোগ বা সেট করুন (<span class="currency-symbol">SAR</span>)</label>
+        <div class="flex gap-2">
+          <input type="number" id="personalBudgetInput" step="any" min="0" placeholder="যেমন: 500"
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none focus:border-purple-500" />
+          <button type="button" onclick="addPersonalBudgetAmount()"
+            class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">
+            + অ্যাড করুন
+          </button>
+          <button type="button" onclick="setExactPersonalBudget()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+            সেট করুন
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Add Personal Expense inside this room -->
+      <form onsubmit="submitQuickPersonalExpense(event)" class="bg-purple-50/50 rounded-2xl p-3.5 border border-purple-200 space-y-2.5">
+        <h4 class="text-xs font-bold text-purple-900">নতুন পার্সোনাল খরচ লিখুন</h4>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="quickPersonalAmount" step="any" min="0.01" required placeholder="টাকার পরিমাণ"
+            class="px-3 py-2 rounded-xl border border-purple-200 bg-white text-sm font-bold outline-none focus:border-purple-500" />
+          <input type="date" id="quickPersonalDate" required
+            class="px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-bold outline-none focus:border-purple-500" />
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="quickPersonalNote" required placeholder="কী খরচ করলেন? (যেমন: খাবার, রিচার্জ)"
+            class="flex-1 px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs outline-none focus:border-purple-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold active:scale-95 transition">
+            খরচ সেভ
+          </button>
+        </div>
+      </form>
+
+      <!-- Personal Expense History inside Modal -->
+      <div>
+        <h4 class="text-xs font-bold text-slate-700 mb-2">পার্সোনাল খরচের তালিকা</h4>
+        <div id="modalPersonalList" class="divide-y divide-slate-100 max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: MESS / SHARED MEAL EXPENSE ROOM (2 Members) ==================== -->
+  <div id="messModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">মেস খাবার / বাজার খরচ (২ জনের হিসাব)</h3>
+          <p class="text-[11px] text-slate-500">দুইজনের নাম, কে কত খরচ করল ও কী কেনা হলো তার পূর্ণ হিসাব</p>
+        </div>
+        <button onclick="closeMessModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Editable Names for the 2 Mess Members -->
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-700">মেসের ২ জনের নাম লিখুন:</span>
+          <button type="button" onclick="saveMessMemberNames()" class="text-[11px] font-bold text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-lg border border-cyan-200">
+            নাম সেভ করুন
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-500 block mb-0.5">১ম জনের নাম</label>
+            <input type="text" id="messPerson1Input" placeholder="যেমন: ১ম জন (আমি)"
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-500 block mb-0.5">২য় জনের নাম</label>
+            <input type="text" id="messPerson2Input" placeholder="যেমন: ২য় জন (সঙ্গী)"
+              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Calculation Summary for Both Members -->
+      <div class="rounded-2xl bg-gradient-to-br from-cyan-900 to-slate-900 text-white p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-cyan-200 block">সর্বমোট মেস বাজার খরচ</span>
+            <span id="messModalTotalSpent" class="text-2xl font-bold">0 SAR</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-cyan-200 block">জনপ্রতি সমান ভাগ</span>
+            <span id="messModalPerPerson" class="text-base font-bold text-emerald-300">0 SAR</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <span id="messModalP1Name" class="text-[11px] text-cyan-200 block truncate">১ম জন</span>
+            <span id="messModalP1Spent" class="text-base font-bold block mt-0.5">0 SAR</span>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <span id="messModalP2Name" class="text-[11px] text-cyan-200 block truncate">২য় জন</span>
+            <span id="messModalP2Spent" class="text-base font-bold block mt-0.5">0 SAR</span>
+          </div>
+        </div>
+
+        <div id="messSettlementNote" class="text-xs font-semibold text-amber-300 bg-white/5 px-3 py-2 rounded-xl text-center">
+          হিসাব সমান আছে
+        </div>
+      </div>
+
+      <!-- Add New Mess Expense Form -->
+      <form onsubmit="submitQuickMessExpense(event)" class="bg-cyan-50/60 rounded-2xl p-3.5 border border-cyan-200 space-y-2.5">
+        <h4 class="text-xs font-bold text-cyan-950">নতুন মেস বাজার / খরচ যোগ করুন</h4>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer flex items-center gap-2 bg-white p-2.5 rounded-xl border border-cyan-200">
+            <input type="radio" name="quickMessPayer" value="p1" checked class="accent-cyan-600" />
+            <span id="radioMessP1Name" class="text-xs font-bold text-slate-800 truncate">১ম জন (আমি)</span>
+          </label>
+          <label class="cursor-pointer flex items-center gap-2 bg-white p-2.5 rounded-xl border border-cyan-200">
+            <input type="radio" name="quickMessPayer" value="p2" class="accent-cyan-600" />
+            <span id="radioMessP2Name" class="text-xs font-bold text-slate-800 truncate">২য় জন (সঙ্গী)</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="quickMessAmount" step="any" min="0.01" required placeholder="টাকার পরিমাণ (SAR)"
+            class="px-3 py-2 rounded-xl border border-cyan-200 bg-white text-sm font-bold outline-none focus:border-cyan-500" />
+          <input type="date" id="quickMessDate" required
+            class="px-3 py-2 rounded-xl border border-cyan-200 bg-white text-xs font-bold outline-none focus:border-cyan-500" />
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="quickMessItem" required placeholder="কী কিনেছেন? (যেমন: চাল, ডাল, মুরগি, সবজি)"
+            class="flex-1 px-3 py-2 rounded-xl border border-cyan-200 bg-white text-xs outline-none focus:border-cyan-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold active:scale-95 transition">
+            যোগ করুন
+          </button>
+        </div>
+      </form>
+
+      <!-- Mess Itemized List -->
+      <div>
+        <h4 class="text-xs font-bold text-slate-700 mb-2">মেস বাজারের বিস্তারিত তালিকা</h4>
+        <div id="modalMessList" class="divide-y divide-slate-100 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Bottom Tab Bar (iOS Style - 5 Tabs) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom">
@@ -668,16 +886,22 @@
 
   <!-- Application Logic -->
   <script>
-    // Storage Keys
+    // Storage Keys for localStorage persistence
     const STORAGE_KEY = 'amar_hisab_transactions_v1';
     const CURRENCY_KEY = 'amar_hisab_currency_v1';
+    const PERSONAL_BUDGET_KEY = 'amar_hisab_personal_budget_v1';
+    const MESS_MEMBERS_KEY = 'amar_hisab_mess_members_v1';
+    const LOGO_PHOTO_KEY = 'amar_hisab_logo_photo_v1';
 
-    // App State (SAR set as default currency)
+    // Core Application State
     let transactions = [];
     let currency = 'SAR'; // 'SAR' or 'BDT'
     let currentHistoryFilter = 'all';
+    let personalBudget = 0;
+    let messMembers = { p1: '১ম জন (আমি)', p2: '২য় জন (সঙ্গী)' };
+    let customLogoPhoto = '';
 
-    // Bangla Full Month Names
+    // Bangla Month Labels
     const BANGLA_MONTHS_FULL = [
       'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
       'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
@@ -688,7 +912,7 @@
       'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'
     ];
 
-    // Type Metadata Map
+    // Category Metadata Configuration
     const TYPE_CONFIG = {
       family: {
         label: 'ফ্যামিলি / দেশে পাঠানো',
@@ -723,11 +947,11 @@
         notePlaceholder: 'যেমন: ব্যাংক সেভিং, জরুরি সঞ্চয়'
       },
       additional: {
-        label: 'এডিশনাল / ঘরবাড়ি কাজ',
-        shortLabel: 'এডিশনাল / ঘরবাড়ি',
+        label: 'বাড়ি মেরামত এডিশনাল খরচ',
+        shortLabel: 'বাড়ি মেরামত এডিশনাল খরচ',
         colorClass: 'text-orange-700 bg-orange-50',
         sign: '',
-        noteLabel: 'এডিশনাল / ঘরবাড়ি কাজের বিবরণ',
+        noteLabel: 'বাড়ি মেরামত এডিশনাল খরচের বিবরণ',
         notePlaceholder: 'যেমন: ঘরবাড়ি নির্মাণ, রড-সিমেন্ট বা বিশেষ কাজ'
       },
       ibrahim: {
@@ -737,6 +961,14 @@
         sign: '',
         noteLabel: 'ইব্রাহিমের জমা টাকার বিবরণ',
         notePlaceholder: 'যেমন: ইব্রাহিমের পাঠানো/জমা দেওয়া টাকা'
+      },
+      mess: {
+        label: 'মেস খাবার খরচ',
+        shortLabel: 'মেস খাবার',
+        colorClass: 'text-cyan-700 bg-cyan-50',
+        sign: '',
+        noteLabel: 'কী কিনেছেন তার বিবরণ',
+        notePlaceholder: 'যেমন: চাল, ডাল, মুরগি, সবজি বাজার'
       },
       loan_given: {
         label: 'ধার দেওয়া (পাবো)',
@@ -756,43 +988,117 @@
       }
     };
 
-    // Initialize App
+    // Initialize App on DOM Ready
     window.addEventListener('DOMContentLoaded', () => {
-      loadData();
-      initCalendarDropdowns();
-      setDefaultDate();
-      updateCurrencyUI();
-      populateMonthDropdowns();
-      renderAll();
+      try {
+        loadData();
+        renderLogoPhoto();
+        initCalendarDropdowns();
+        setDefaultDate();
+        updateCurrencyUI();
+        populateMonthDropdowns();
+        renderAll();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
     });
 
+    // Load Persisted State from localStorage
     function loadData() {
       try {
         const savedTx = localStorage.getItem(STORAGE_KEY);
-        if (savedTx) {
-          transactions = JSON.parse(savedTx);
-        }
+        if (savedTx) transactions = JSON.parse(savedTx);
+
         const savedCurrency = localStorage.getItem(CURRENCY_KEY);
-        if (savedCurrency === 'SAR' || savedCurrency === 'BDT') {
-          currency = savedCurrency;
-        } else {
-          currency = 'SAR';
+        if (savedCurrency === 'SAR' || savedCurrency === 'BDT') currency = savedCurrency;
+
+        const savedBudget = localStorage.getItem(PERSONAL_BUDGET_KEY);
+        if (savedBudget !== null) personalBudget = parseFloat(savedBudget) || 0;
+
+        const savedMessMembers = localStorage.getItem(MESS_MEMBERS_KEY);
+        if (savedMessMembers) {
+          const parsed = JSON.parse(savedMessMembers);
+          if (parsed.p1) messMembers.p1 = parsed.p1;
+          if (parsed.p2) messMembers.p2 = parsed.p2;
         }
+
+        const savedLogo = localStorage.getItem(LOGO_PHOTO_KEY);
+        if (savedLogo) customLogoPhoto = savedLogo;
       } catch (e) {
         console.error('ডেটা লোড করতে সমস্যা হয়েছে:', e);
         transactions = [];
       }
     }
 
+    // Save Persisted State to localStorage
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        localStorage.setItem(PERSONAL_BUDGET_KEY, String(personalBudget));
+        localStorage.setItem(MESS_MEMBERS_KEY, JSON.stringify(messMembers));
+        if (customLogoPhoto) {
+          localStorage.setItem(LOGO_PHOTO_KEY, customLogoPhoto);
+        } else {
+          localStorage.removeItem(LOGO_PHOTO_KEY);
+        }
         populateMonthDropdowns();
       } catch (e) {
         console.warn('LocalStorage error:', e);
       }
     }
 
+    // Compress and set uploaded photo for header logo
+    function handleLogoPhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const canvas = document.createElement('canvas');
+            const size = 160;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            customLogoPhoto = canvas.toDataURL('image/jpeg', 0.85);
+            saveData();
+            renderLogoPhoto();
+            showToast('লোগোতে আপনার ছবি সেট হয়েছে!');
+          } catch (err) {
+            console.error('Logo resize error:', err);
+            showToast('ছবিটি সেট করা যায়নি');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    // Render custom logo photo or default '৳' badge
+    function renderLogoPhoto() {
+      const imgEl = document.getElementById('headerLogoImg');
+      const fallbackEl = document.getElementById('headerLogoFallback');
+      if (!imgEl || !fallbackEl) return;
+
+      if (customLogoPhoto) {
+        imgEl.src = customLogoPhoto;
+        imgEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+      }
+    }
+
+    // Return Local YYYY-MM-DD Date
     function getLocalTodayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -801,14 +1107,17 @@
       return `${y}-${m}-${d}`;
     }
 
+    // Set Default Date Inputs to Today
     function setDefaultDate() {
       const dateInput = document.getElementById('txDate');
       const today = getLocalTodayISO();
       dateInput.value = today;
+      document.getElementById('quickPersonalDate').value = today;
+      document.getElementById('quickMessDate').value = today;
       syncDropdownsFromDateInput();
     }
 
-    // Initialize Day, Month, Year Calendar Dropdowns
+    // Populate Day, Month, and Year Dropdowns for Calendar Selection
     function initCalendarDropdowns() {
       const daySelect = document.getElementById('calDaySelect');
       const monthSelect = document.getElementById('calMonthSelect');
@@ -836,6 +1145,7 @@
       yearSelect.innerHTML = yearsHTML;
     }
 
+    // Sync Day/Month/Year Dropdowns from Date Input
     function syncDropdownsFromDateInput() {
       const val = document.getElementById('txDate').value;
       if (!val || val.length < 10) return;
@@ -853,12 +1163,12 @@
       document.getElementById('selectedDatePreview').textContent = formatBanglaDate(val);
     }
 
+    // Sync Date Input from Day/Month/Year Dropdowns
     function syncDateInputFromDropdowns() {
       const y = parseInt(document.getElementById('calYearSelect').value, 10);
       const m = parseInt(document.getElementById('calMonthSelect').value, 10);
       let d = parseInt(document.getElementById('calDaySelect').value, 10);
 
-      // Clamp day to max days in selected month/year
       const maxDays = new Date(y, m, 0).getDate();
       if (d > maxDays) {
         d = maxDays;
@@ -869,7 +1179,8 @@
       document.getElementById('txDate').value = iso;
       document.getElementById('selectedDatePreview').textContent = formatBanglaDate(iso);
     }
-    // Populate Year & Month Filter Dropdowns dynamically from saved transactions + current year/month
+
+    // Populate Year and Month Filter Dropdowns Across Tabs
     function populateMonthDropdowns() {
       const todayISO = getLocalTodayISO();
       const currentYear = todayISO.slice(0, 4);
@@ -887,7 +1198,6 @@
         label: name
       }));
 
-      // 1. Family Year & Month Dropdowns
       const famYearSel = document.getElementById('familyYearFilter');
       const prevFamYear = famYearSel.value || 'all';
       famYearSel.innerHTML = `<option value="all" class="text-slate-900">সব বছর</option>` +
@@ -900,7 +1210,6 @@
         allMonthsList.map(m => `<option value="${m.val}" class="text-slate-900">${m.label}</option>`).join('');
       if ([...famMonthSel.options].some(o => o.value === prevFamMonth)) famMonthSel.value = prevFamMonth;
 
-      // 2. History Year & Month Dropdowns
       const histYearSel = document.getElementById('historyYearFilter');
       const prevHistYear = histYearSel.value || 'all';
       histYearSel.innerHTML = `<option value="all">সব বছর (All Years)</option>` +
@@ -915,7 +1224,7 @@
     }
 
     function getCurrentMonthKey() {
-      return getLocalTodayISO().slice(0, 7); // YYYY-MM
+      return getLocalTodayISO().slice(0, 7);
     }
 
     function formatMonthYearBangla(yyyyMm) {
@@ -931,7 +1240,6 @@
       return String(str).replace(/[0-9]/g, d => map[d]);
     }
 
-    // Currency Formatter
     function getCurrencySymbol() {
       return currency === 'SAR' ? 'SAR' : '৳';
     }
@@ -961,7 +1269,7 @@
       });
     }
 
-    // Navigation Tabs
+    // Bottom Navigation Tab Switching
     function switchTab(tabName) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -998,12 +1306,21 @@
       selectTxType(type);
     }
 
-    // Transaction Type Selector in Add Form
+    // Select Category Card in Add Form
     function selectTxType(type) {
       document.getElementById('txType').value = type;
       const meta = TYPE_CONFIG[type];
       document.getElementById('txNoteLabel').textContent = meta.noteLabel;
       document.getElementById('txNote').placeholder = meta.notePlaceholder;
+
+      const messBox = document.getElementById('messMemberSelectBox');
+      if (type === 'mess') {
+        messBox.classList.remove('hidden');
+        document.getElementById('formMessP1Label').textContent = messMembers.p1;
+        document.getElementById('formMessP2Label').textContent = messMembers.p2;
+      } else {
+        messBox.classList.add('hidden');
+      }
 
       document.querySelectorAll('.tx-type-btn').forEach(btn => {
         if (btn.dataset.type === type) {
@@ -1016,10 +1333,13 @@
       });
     }
 
-    // Start Editing Existing Transaction
+    // Load Existing Transaction into Edit Form
     function editTransaction(id) {
       const tx = transactions.find(t => t.id === id);
       if (!tx) return;
+
+      closePersonalModal();
+      closeMessModal();
 
       document.getElementById('editTxId').value = tx.id;
       document.getElementById('formTitleHeading').textContent = 'হিসাব এডিট (সংশোধন) করুন';
@@ -1027,6 +1347,10 @@
       document.getElementById('cancelEditBtn').classList.remove('hidden');
 
       selectTxType(tx.type);
+      if (tx.type === 'mess' && tx.messPayer) {
+        const radio = document.querySelector(`input[name="messPayer"][value="${tx.messPayer}"]`);
+        if (radio) radio.checked = true;
+      }
       document.getElementById('txDate').value = tx.date;
       syncDropdownsFromDateInput();
       document.getElementById('txAmount').value = tx.amount;
@@ -1048,62 +1372,240 @@
       }
     }
 
-    // Add or Update Transaction Handler
+    // Save or Update Transaction
     function handleFormSubmit(e) {
       e.preventDefault();
-      const editId = document.getElementById('editTxId').value;
-      const type = document.getElementById('txType').value;
-      const amount = parseFloat(document.getElementById('txAmount').value);
-      const note = document.getElementById('txNote').value.trim();
-      const date = document.getElementById('txDate').value;
+      try {
+        const editId = document.getElementById('editTxId').value;
+        const type = document.getElementById('txType').value;
+        const amount = parseFloat(document.getElementById('txAmount').value);
+        const note = document.getElementById('txNote').value.trim();
+        const date = document.getElementById('txDate').value;
+        const messPayer = type === 'mess'
+          ? (document.querySelector('input[name="messPayer"]:checked')?.value || 'p1')
+          : null;
 
-      if (!amount || amount <= 0 || !note || !date) {
-        showToast('অনুগ্রহ করে তারিখ, পরিমাণ ও বিবরণ দিন');
-        return;
-      }
-
-      if (editId) {
-        const idx = transactions.findIndex(t => t.id === editId);
-        if (idx !== -1) {
-          transactions[idx] = {
-            ...transactions[idx],
-            type,
-            amount,
-            note,
-            date
-          };
-          saveData();
-          cancelEditMode(true);
-          renderAll();
-          showToast('হিসাব সফলভাবে আপডেট হয়েছে!');
-          switchTab(type === 'family' ? 'family' : 'dashboard');
+        if (!amount || amount <= 0 || !note || !date) {
+          showToast('অনুগ্রহ করে তারিখ, পরিমাণ ও বিবরণ দিন');
           return;
         }
-      }
 
-      const newTx = {
+        if (editId) {
+          const idx = transactions.findIndex(t => t.id === editId);
+          if (idx !== -1) {
+            transactions[idx] = {
+              ...transactions[idx],
+              type,
+              amount,
+              note,
+              date,
+              messPayer
+            };
+            saveData();
+            cancelEditMode(true);
+            renderAll();
+            showToast('হিসাব সফলভাবে আপডেট হয়েছে!');
+            switchTab(type === 'family' ? 'family' : 'dashboard');
+            return;
+          }
+        }
+
+        const newTx = {
+          id: Date.now().toString(),
+          type,
+          amount,
+          note,
+          date,
+          messPayer,
+          settled: false,
+          createdAt: new Date().toISOString()
+        };
+
+        transactions.unshift(newTx);
+        saveData();
+
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txNote').value = '';
+        setDefaultDate();
+
+        renderAll();
+        showToast('হিসাব সফলভাবে সেভ হয়েছে!');
+        switchTab(type === 'family' ? 'family' : 'dashboard');
+      } catch (err) {
+        console.error('Save error:', err);
+        showToast('হিসাব সেভ করতে সমস্যা হয়েছে');
+      }
+    }
+
+    // ==================== PERSONAL BUDGET & EXPENSE MODAL LOGIC ====================
+    function openPersonalModal() {
+      renderPersonalModal();
+      document.getElementById('personalModal').classList.remove('hidden');
+    }
+
+    function closePersonalModal() {
+      document.getElementById('personalModal').classList.add('hidden');
+    }
+
+    function addPersonalBudgetAmount() {
+      const val = parseFloat(document.getElementById('personalBudgetInput').value);
+      if (!val || val <= 0) {
+        showToast('সঠিক টাকার পরিমাণ লিখুন');
+        return;
+      }
+      personalBudget += val;
+      document.getElementById('personalBudgetInput').value = '';
+      saveData();
+      renderAll();
+      renderPersonalModal();
+      showToast(`পার্সোনাল বাজেটে ${formatMoney(val)} যোগ হয়েছে`);
+    }
+
+    function setExactPersonalBudget() {
+      const val = parseFloat(document.getElementById('personalBudgetInput').value);
+      if (isNaN(val) || val < 0) {
+        showToast('সঠিক বাজেট পরিমাণ লিখুন');
+        return;
+      }
+      personalBudget = val;
+      document.getElementById('personalBudgetInput').value = '';
+      saveData();
+      renderAll();
+      renderPersonalModal();
+      showToast(`পার্সোনাল বাজেট ${formatMoney(val)} সেট করা হয়েছে`);
+    }
+
+    function submitQuickPersonalExpense(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('quickPersonalAmount').value);
+      const date = document.getElementById('quickPersonalDate').value;
+      const note = document.getElementById('quickPersonalNote').value.trim();
+      if (!amount || amount <= 0 || !note || !date) return;
+
+      transactions.unshift({
         id: Date.now().toString(),
-        type,
+        type: 'personal',
         amount,
         note,
         date,
         settled: false,
         createdAt: new Date().toISOString()
-      };
+      });
 
-      transactions.unshift(newTx);
+      document.getElementById('quickPersonalAmount').value = '';
+      document.getElementById('quickPersonalNote').value = '';
       saveData();
-
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txNote').value = '';
-      setDefaultDate();
-
       renderAll();
-      showToast('হিসাব সফলভাবে সেভ হয়েছে!');
-      switchTab(type === 'family' ? 'family' : 'dashboard');
+      renderPersonalModal();
+      showToast('পার্সোনাল খরচ যোগ হয়েছে (বাজেট ও মেইন ব্যালেন্স থেকে কমেছে)');
     }
 
-    // Toggle Loan Settled Status
+    function renderPersonalModal() {
+      const s = calculateSummary();
+      const remaining = personalBudget - s.totalPersonal;
+      document.getElementById('modalPersonalBudgetTotal').textContent = formatMoney(personalBudget);
+      document.getElementById('modalPersonalSpentTotal').textContent = formatMoney(s.totalPersonal);
+      document.getElementById('modalPersonalRemainingTotal').textContent = formatMoney(remaining);
+
+      const personalList = transactions
+        .filter(t => t.type === 'personal')
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+      const container = document.getElementById('modalPersonalList');
+      if (personalList.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">এখনো কোনো পার্সোনাল খরচ লেখা হয়নি</p>`;
+      } else {
+        container.innerHTML = personalList.map(tx => createTransactionRowHTML(tx, true)).join('');
+      }
+    }
+
+    // ==================== MESS / SHARED MEAL MODAL LOGIC (2 MEMBERS) ====================
+    function openMessModal() {
+      document.getElementById('messPerson1Input').value = messMembers.p1;
+      document.getElementById('messPerson2Input').value = messMembers.p2;
+      renderMessModal();
+      document.getElementById('messModal').classList.remove('hidden');
+    }
+
+    function closeMessModal() {
+      document.getElementById('messModal').classList.add('hidden');
+    }
+
+    function saveMessMemberNames() {
+      const p1 = document.getElementById('messPerson1Input').value.trim() || '১ম জন (আমি)';
+      const p2 = document.getElementById('messPerson2Input').value.trim() || '২য় জন (সঙ্গী)';
+      messMembers = { p1, p2 };
+      saveData();
+      renderAll();
+      renderMessModal();
+      showToast('মেস সদস্যদের নাম আপডেট হয়েছে');
+    }
+
+    function submitQuickMessExpense(e) {
+      e.preventDefault();
+      const payer = document.querySelector('input[name="quickMessPayer"]:checked')?.value || 'p1';
+      const amount = parseFloat(document.getElementById('quickMessAmount').value);
+      const date = document.getElementById('quickMessDate').value;
+      const item = document.getElementById('quickMessItem').value.trim();
+
+      if (!amount || amount <= 0 || !item || !date) return;
+
+      transactions.unshift({
+        id: Date.now().toString(),
+        type: 'mess',
+        amount,
+        note: item,
+        date,
+        messPayer: payer,
+        settled: false,
+        createdAt: new Date().toISOString()
+      });
+
+      document.getElementById('quickMessAmount').value = '';
+      document.getElementById('quickMessItem').value = '';
+      saveData();
+      renderAll();
+      renderMessModal();
+      showToast('মেস বাজার খরচ যোগ হয়েছে!');
+    }
+
+    function renderMessModal() {
+      document.getElementById('messModalP1Name').textContent = messMembers.p1;
+      document.getElementById('messModalP2Name').textContent = messMembers.p2;
+      document.getElementById('radioMessP1Name').textContent = messMembers.p1;
+      document.getElementById('radioMessP2Name').textContent = messMembers.p2;
+
+      const s = calculateSummary();
+      document.getElementById('messModalTotalSpent').textContent = formatMoney(s.messTotal);
+      document.getElementById('messModalP1Spent').textContent = formatMoney(s.messP1);
+      document.getElementById('messModalP2Spent').textContent = formatMoney(s.messP2);
+
+      const perPerson = s.messTotal / 2;
+      document.getElementById('messModalPerPerson').textContent = formatMoney(perPerson);
+
+      const diff = s.messP1 - perPerson;
+      const noteEl = document.getElementById('messSettlementNote');
+      if (Math.abs(diff) < 0.01) {
+        noteEl.textContent = 'দুইজনের খরচ সমান সমান আছে';
+      } else if (diff > 0) {
+        noteEl.textContent = `${messMembers.p2} ➔ ${messMembers.p1}-কে ${formatMoney(diff)} দেবেন`;
+      } else {
+        noteEl.textContent = `${messMembers.p1} ➔ ${messMembers.p2}-কে ${formatMoney(Math.abs(diff))} দেবেন`;
+      }
+
+      const messList = transactions
+        .filter(t => t.type === 'mess')
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+      const listContainer = document.getElementById('modalMessList');
+      if (messList.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">এখনো কোনো মেস বাজার খরচ লেখা হয়নি</p>`;
+      } else {
+        listContainer.innerHTML = messList.map(tx => createTransactionRowHTML(tx, true)).join('');
+      }
+    }
+
+    // Toggle Loan Settled State
     function toggleLoanSettled(id) {
       const idx = transactions.findIndex(t => t.id === id);
       if (idx === -1) return;
@@ -1119,10 +1621,12 @@
       transactions = transactions.filter(t => t.id !== id);
       saveData();
       renderAll();
+      if (!document.getElementById('personalModal').classList.contains('hidden')) renderPersonalModal();
+      if (!document.getElementById('messModal').classList.contains('hidden')) renderMessModal();
       showToast('হিসাবটি মুছে ফেলা হয়েছে');
     }
 
-    // Core Financial Calculations
+    // Core Financial Calculations (Savings stays independent; Personal Expense deducts from Personal Budget & Main Balance)
     function calculateSummary() {
       const currentMonth = getCurrentMonthKey();
       let totalIncome = 0;
@@ -1132,8 +1636,10 @@
       let totalSavings = 0;
       let totalAdditional = 0;
       let totalIbrahim = 0;
-      let activeLoanReceivable = 0; // আমি পাবো (অপরিশোধিত ধার দেওয়া)
-      let activeLoanPayable = 0;    // আমি দেবো (অপরিশোধিত ধার নেওয়া)
+      let messP1 = 0;
+      let messP2 = 0;
+      let activeLoanReceivable = 0;
+      let activeLoanPayable = 0;
 
       transactions.forEach(tx => {
         const amt = Number(tx.amount) || 0;
@@ -1152,20 +1658,16 @@
           totalAdditional += amt;
         } else if (tx.type === 'ibrahim') {
           totalIbrahim += amt;
+        } else if (tx.type === 'mess') {
+          if (tx.messPayer === 'p2') messP2 += amt;
+          else messP1 += amt;
         } else if (tx.type === 'loan_given') {
-          if (!tx.settled) {
-            activeLoanReceivable += amt;
-          }
+          if (!tx.settled) activeLoanReceivable += amt;
         } else if (tx.type === 'loan_taken') {
-          if (!tx.settled) {
-            activeLoanPayable += amt;
-          }
+          if (!tx.settled) activeLoanPayable += amt;
         }
       });
 
-      // টোটাল ব্যালেন্স সরাসরি ইনকাম ও পার্সোনাল খরচের সাথে অটো-কানেক্টেড:
-      // যেমন: ইনকাম/টোটাল = ৫০০, পার্সোনাল খরচ = ৩০০ -> টোটাল ব্যালেন্স = ২০০
-      // ফ্যামিলি খরচ, সেভিং, এডিশনাল, ইব্রাহিম এবং ধার হিসাব তাদের নিজস্ব সর্বমোট আলাদাভাবে দেখাবে।
       const netBalance = totalIncome - totalPersonal;
 
       return {
@@ -1177,6 +1679,9 @@
         totalSavings,
         totalAdditional,
         totalIbrahim,
+        messP1,
+        messP2,
+        messTotal: messP1 + messP2,
         activeLoanReceivable,
         activeLoanPayable,
         netBalance
@@ -1190,7 +1695,6 @@
       renderHistory();
     }
 
-    // Render Dashboard
     function renderDashboard() {
       const s = calculateSummary();
 
@@ -1207,14 +1711,23 @@
 
       document.getElementById('totalIncomeDisplay').textContent = formatMoney(s.totalIncome);
       document.getElementById('totalPersonalDisplay').textContent = formatMoney(s.totalPersonal);
+      document.getElementById('personalBudgetMini').textContent = formatMoney(personalBudget);
+      document.getElementById('personalRemainingMini').textContent = formatMoney(personalBudget - s.totalPersonal);
+
       document.getElementById('totalFamilyDisplay').textContent = formatMoney(s.totalFamily);
       document.getElementById('totalSavingsCardDisplay').textContent = formatMoney(s.totalSavings);
       document.getElementById('totalAdditionalCardDisplay').textContent = formatMoney(s.totalAdditional);
       document.getElementById('totalIbrahimCardDisplay').textContent = formatMoney(s.totalIbrahim);
+
+      document.getElementById('messTotalDash').textContent = formatMoney(s.messTotal);
+      document.getElementById('messP1NameDash').textContent = messMembers.p1;
+      document.getElementById('messP1TotalDash').textContent = formatMoney(s.messP1);
+      document.getElementById('messP2NameDash').textContent = messMembers.p2;
+      document.getElementById('messP2TotalDash').textContent = formatMoney(s.messP2);
+
       document.getElementById('loanReceivableDash').textContent = formatMoney(s.activeLoanReceivable);
       document.getElementById('loanPayableDash').textContent = formatMoney(s.activeLoanPayable);
 
-      // Recent 5 transactions sorted by date descending
       const recentContainer = document.getElementById('recentTransactionsList');
       const recent = [...transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 5);
 
@@ -1230,7 +1743,6 @@
       recentContainer.innerHTML = recent.map(tx => createTransactionRowHTML(tx, false)).join('');
     }
 
-    // Render Dedicated Family Remittance Tab (Month-wise Grouped Date List)
     function renderFamilyTab() {
       const selectedYear = document.getElementById('familyYearFilter').value || 'all';
       const selectedMonth = document.getElementById('familyMonthFilter').value || 'all';
@@ -1259,7 +1771,6 @@
         return;
       }
 
-      // Group entries by YYYY-MM
       const groups = {};
       filteredFamily.forEach(tx => {
         const key = (tx.date || '').slice(0, 7) || 'অজানা';
@@ -1320,7 +1831,6 @@
       }).join('');
     }
 
-    // Render Loan Tracker Tab
     function renderLoans() {
       const s = calculateSummary();
       document.getElementById('loanTotalReceivable').textContent = formatMoney(s.activeLoanReceivable);
@@ -1386,7 +1896,6 @@
       }
     }
 
-    // Render Full History Tab (With Month Filter Dropdown)
     function setHistoryFilter(filter) {
       currentHistoryFilter = filter;
       updateFilterPillsUI();
@@ -1444,6 +1953,10 @@
         ? `<span class="ml-1 text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">পরিশোধিত</span>`
         : '';
 
+      const messPayerBadge = tx.type === 'mess'
+        ? `<span class="text-[10px] font-bold bg-cyan-100 text-cyan-900 px-1.5 py-0.5 rounded">${escapeHTML(tx.messPayer === 'p2' ? messMembers.p2 : messMembers.p1)}</span>`
+        : '';
+
       return `
         <div class="py-3 flex items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
@@ -1451,6 +1964,7 @@
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${meta.colorClass}">
                 ${meta.shortLabel}
               </span>
+              ${messPayerBadge}
               <span class="text-[11px] font-medium text-slate-500">${formatBanglaDate(tx.date)}</span>
               ${settledBadge}
             </div>
@@ -1486,6 +2000,9 @@
         app: 'AmarHisab',
         exportedAt: new Date().toISOString(),
         currency,
+        personalBudget,
+        messMembers,
+        customLogoPhoto,
         transactions
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1510,6 +2027,12 @@
           const data = JSON.parse(e.target.result);
           if (data && Array.isArray(data.transactions)) {
             transactions = data.transactions;
+            if (typeof data.personalBudget === 'number') personalBudget = data.personalBudget;
+            if (data.messMembers) messMembers = data.messMembers;
+            if (typeof data.customLogoPhoto === 'string') {
+              customLogoPhoto = data.customLogoPhoto;
+              renderLogoPhoto();
+            }
             if (data.currency === 'BDT' || data.currency === 'SAR') {
               currency = data.currency;
               localStorage.setItem(CURRENCY_KEY, currency);
@@ -1531,22 +2054,21 @@
 
     function toggleResetConfirm(show) {
       const box = document.getElementById('resetConfirmBox');
-      if (show) {
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
+      if (show) box.classList.remove('hidden');
+      else box.classList.add('hidden');
     }
 
     function clearAllData() {
       transactions = [];
+      personalBudget = 0;
+      customLogoPhoto = '';
+      renderLogoPhoto();
       saveData();
       toggleResetConfirm(false);
       renderAll();
       showToast('সব হিসাব মুছে ফেলা হয়েছে');
     }
 
-    // Utilities
     function formatBanglaDate(isoDateStr) {
       if (!isoDateStr) return '';
       try {
