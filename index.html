@@ -98,7 +98,7 @@
         <input type="file" id="logoPhotoInput" accept="image/*" onchange="handleLogoPhotoUpload(event)" class="hidden" />
         <div>
           <h1 class="text-lg font-bold leading-tight tracking-tight">আমার হিসাব</h1>
-          <p class="text-[11px] text-slate-300 leading-none">আয়, ব্যয় ও ধার ব্যবস্থাপনা</p>
+          <p id="syncStatusSubtext" class="text-[11px] text-emerald-300 leading-none">আয়, ব্যয় ও ধার • শিট অটো-সিঙ্ক চালু</p>
         </div>
       </div>
 
@@ -126,15 +126,15 @@
     <!-- ==================== TAB 1: DASHBOARD (হোম) ==================== -->
     <section id="tab-dashboard" class="tab-pane space-y-4">
 
-      <!-- Primary Net Balance Card -->
+      <!-- Primary Income Balance Card (Independent from Personal Expenses) -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-5 shadow-lg border border-slate-800">
         <div class="flex items-start justify-between">
           <div>
-            <p class="text-xs font-medium text-emerald-300 tracking-wide">টোটাল ব্যালেন্স (মোট ইনকাম − পার্সোনাল খরচ)</p>
+            <p class="text-xs font-medium text-emerald-300 tracking-wide">মোট ইনকাম / জমা (স্বতন্ত্র মূল হিসাব)</p>
             <h2 id="netBalanceDisplay" class="text-3xl sm:text-4xl font-bold mt-1 tracking-tight">0 SAR</h2>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            অটো ব্যালেন্স
+            সিঙ্গেল ইনকাম
           </span>
         </div>
 
@@ -179,7 +179,7 @@
           <p id="totalIncomeDisplay" class="text-lg font-bold text-slate-900 mt-0.5">0 SAR</p>
         </div>
 
-        <!-- 2. Personal Expense & Budget (Deducts from Personal Budget & Main Balance) -->
+        <!-- 2. Personal Expense & Budget (Independent from Total Income card; deducts from Personal Budget) -->
         <div onclick="openPersonalModal()" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-purple-100 hover:border-purple-300 active:scale-[0.98] transition">
           <div class="flex items-center justify-between mb-2">
             <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -187,7 +187,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </span>
-            <span class="text-[11px] font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">বাজেট/খরচ</span>
+            <span class="text-[11px] font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">আলাদা হিসাব</span>
           </div>
           <p class="text-xs text-slate-500">মোট পার্সোনাল খরচ</p>
           <p id="totalPersonalDisplay" class="text-lg font-bold text-purple-700 mt-0.5">0 SAR</p>
@@ -282,6 +282,9 @@
               <span id="messP2TotalDash" class="text-sm font-bold text-sky-900">0 SAR</span>
             </div>
           </div>
+          <p id="messSettlementDashNote" class="mt-2 text-[11px] font-semibold text-cyan-800 bg-cyan-50/70 px-2.5 py-1 rounded-lg">
+            হিসাব সমান আছে
+          </p>
         </div>
 
         <!-- 8. Loans Overview (Full Width Card) -->
@@ -379,7 +382,7 @@
                 <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
                 <div>
                   <div class="text-xs font-bold">ইনকাম / টোটাল জমা</div>
-                  <div class="text-[10px] opacity-75">বেতন ও মূল ব্যালেন্স (+)</div>
+                  <div class="text-[10px] opacity-75">বেতন ও মূল জমা (+)</div>
                 </div>
               </button>
 
@@ -388,7 +391,7 @@
                 <span class="w-3 h-3 rounded-full bg-purple-500 shrink-0"></span>
                 <div>
                   <div class="text-xs font-bold">পার্সোনাল খরচ</div>
-                  <div class="text-[10px] opacity-75">বাজেট ও মেইন থেকে (−)</div>
+                  <div class="text-[10px] opacity-75">আলাদা বাজেট ও খরচ (−)</div>
                 </div>
               </button>
 
@@ -632,7 +635,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
         <h3 class="font-bold text-slate-800 text-sm">ডেটা ব্যাকআপ ও রিস্টোর</h3>
         <p class="text-xs text-slate-500 leading-relaxed">
-          আপনার সব হিসাব এই ফোনের ব্রাউজারে নিরাপদে সেভ থাকে। নিরাপত্তার জন্য মাঝে মাঝে ব্যাকআপ ফাইল ডাউনলোড করে রাখুন।
+          আপনার সব হিসাব এই ফোনের ব্রাউজারে নিরাপদে সেভ থাকে এবং গুগল শিটে অটো-সিঙ্ক হয়। নিরাপত্তার জন্য মাঝে মাঝে ব্যাকআপ ফাইল ডাউনলোড করে রাখুন।
         </p>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -679,7 +682,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">পার্সোনাল বাজেট ও খরচের ঘর</h3>
-          <p class="text-[11px] text-slate-500">খরচ করলে পার্সোনাল বাজেট ও মেইন ব্যালেন্স উভয় থেকেই কমবে</p>
+          <p class="text-[11px] text-slate-500">পার্সোনাল খরচ বাজেট থেকে কমবে; মোট ইনকাম ড্যাশবোর্ড অপরিবর্তিত থাকবে</p>
         </div>
         <button onclick="closePersonalModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
@@ -886,12 +889,13 @@
 
   <!-- Application Logic -->
   <script>
-    // Storage Keys for localStorage persistence
+    // Storage Keys & Google Apps Script Endpoint
     const STORAGE_KEY = 'amar_hisab_transactions_v1';
     const CURRENCY_KEY = 'amar_hisab_currency_v1';
     const PERSONAL_BUDGET_KEY = 'amar_hisab_personal_budget_v1';
     const MESS_MEMBERS_KEY = 'amar_hisab_mess_members_v1';
     const LOGO_PHOTO_KEY = 'amar_hisab_logo_photo_v1';
+    const GOOGLE_SHEET_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxlMaTBH2VbSwqCQpJKj53td6FakPsEss6bqEVLognpEZmU6myvpB-uPsaNx1xy-6hl/exec';
 
     // Core Application State
     let transactions = [];
@@ -1044,6 +1048,48 @@
         populateMonthDropdowns();
       } catch (e) {
         console.warn('LocalStorage error:', e);
+      }
+    }
+
+    // Auto-Sync Helper to External Google Apps Script Web App
+    async function syncToGoogleSheet(action, txObj = null) {
+      const statusEl = document.getElementById('syncStatusSubtext');
+      if (statusEl) {
+        statusEl.textContent = 'গুগল শিটে সিঙ্ক হচ্ছে...';
+        statusEl.className = 'text-[11px] text-amber-300 leading-none';
+      }
+
+      const payload = {
+        app: 'AmarHisab',
+        action, // 'create' | 'update' | 'delete' | 'loan_status' | 'budget_update' | 'mess_names' | 'clear_all'
+        syncedAt: new Date().toISOString(),
+        currency,
+        personalBudget,
+        messMembers,
+        transaction: txObj ? {
+          ...txObj,
+          messPayerName: txObj.messPayer === 'p2' ? messMembers.p2 : (txObj.messPayer === 'p1' ? messMembers.p1 : '')
+        } : null,
+        totalTransactions: transactions.length
+      };
+
+      try {
+        await fetch(GOOGLE_SHEET_SYNC_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (statusEl) {
+          statusEl.textContent = 'আয়, ব্যয় ও ধার • শিট সিঙ্ক হয়েছে ✓';
+          statusEl.className = 'text-[11px] text-emerald-300 leading-none';
+        }
+      } catch (err) {
+        console.error('Google Sheet sync error:', err);
+        if (statusEl) {
+          statusEl.textContent = 'অফলাইন/সিঙ্ক ত্রুটি (লোকাল সেভ আছে)';
+          statusEl.className = 'text-[11px] text-rose-300 leading-none';
+        }
       }
     }
 
@@ -1309,7 +1355,7 @@
     // Select Category Card in Add Form
     function selectTxType(type) {
       document.getElementById('txType').value = type;
-      const meta = TYPE_CONFIG[type];
+      const meta = TYPE_CONFIG[type] || TYPE_CONFIG.family;
       document.getElementById('txNoteLabel').textContent = meta.noteLabel;
       document.getElementById('txNote').placeholder = meta.notePlaceholder;
 
@@ -1372,7 +1418,7 @@
       }
     }
 
-    // Save or Update Transaction
+    // Save or Update Transaction + Sync to Google Sheet
     function handleFormSubmit(e) {
       e.preventDefault();
       try {
@@ -1393,7 +1439,7 @@
         if (editId) {
           const idx = transactions.findIndex(t => t.id === editId);
           if (idx !== -1) {
-            transactions[idx] = {
+            const updatedTx = {
               ...transactions[idx],
               type,
               amount,
@@ -1401,10 +1447,12 @@
               date,
               messPayer
             };
-            fetch("https://script.google.com/macros/s/AKfycbxlMaTBH2VbSwqCQpJKj53td6FakPsEss6bqEVLognpEZmU6myvpB-uPsaNx1xy-6hl/exec", { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(transactions[idx]) });
+            transactions[idx] = updatedTx;
+            saveData();
+            syncToGoogleSheet('update', updatedTx);
             cancelEditMode(true);
             renderAll();
-            showToast('হিসাব সফলভাবে আপডেট হয়েছে!');
+            showToast('হিসাব আপডেট ও গুগল শিটে সিঙ্ক হয়েছে!');
             switchTab(type === 'family' ? 'family' : 'dashboard');
             return;
           }
@@ -1423,13 +1471,14 @@
 
         transactions.unshift(newTx);
         saveData();
+        syncToGoogleSheet('create', newTx);
 
         document.getElementById('txAmount').value = '';
         document.getElementById('txNote').value = '';
         setDefaultDate();
 
         renderAll();
-        showToast('হিসাব সফলভাবে সেভ হয়েছে!');
+        showToast('হিসাব সেভ ও গুগল শিটে সিঙ্ক হয়েছে!');
         switchTab(type === 'family' ? 'family' : 'dashboard');
       } catch (err) {
         console.error('Save error:', err);
@@ -1456,6 +1505,7 @@
       personalBudget += val;
       document.getElementById('personalBudgetInput').value = '';
       saveData();
+      syncToGoogleSheet('budget_update', null);
       renderAll();
       renderPersonalModal();
       showToast(`পার্সোনাল বাজেটে ${formatMoney(val)} যোগ হয়েছে`);
@@ -1470,6 +1520,7 @@
       personalBudget = val;
       document.getElementById('personalBudgetInput').value = '';
       saveData();
+      syncToGoogleSheet('budget_update', null);
       renderAll();
       renderPersonalModal();
       showToast(`পার্সোনাল বাজেট ${formatMoney(val)} সেট করা হয়েছে`);
@@ -1482,7 +1533,7 @@
       const note = document.getElementById('quickPersonalNote').value.trim();
       if (!amount || amount <= 0 || !note || !date) return;
 
-      transactions.unshift({
+      const newPersonalTx = {
         id: Date.now().toString(),
         type: 'personal',
         amount,
@@ -1490,14 +1541,16 @@
         date,
         settled: false,
         createdAt: new Date().toISOString()
-      });
+      };
 
+      transactions.unshift(newPersonalTx);
       document.getElementById('quickPersonalAmount').value = '';
       document.getElementById('quickPersonalNote').value = '';
       saveData();
+      syncToGoogleSheet('create', newPersonalTx);
       renderAll();
       renderPersonalModal();
-      showToast('পার্সোনাল খরচ যোগ হয়েছে (বাজেট ও মেইন ব্যালেন্স থেকে কমেছে)');
+      showToast('পার্সোনাল খরচ সেভ ও গুগল শিটে সিঙ্ক হয়েছে!');
     }
 
     function renderPersonalModal() {
@@ -1536,6 +1589,7 @@
       const p2 = document.getElementById('messPerson2Input').value.trim() || '২য় জন (সঙ্গী)';
       messMembers = { p1, p2 };
       saveData();
+      syncToGoogleSheet('mess_names', null);
       renderAll();
       renderMessModal();
       showToast('মেস সদস্যদের নাম আপডেট হয়েছে');
@@ -1550,7 +1604,7 @@
 
       if (!amount || amount <= 0 || !item || !date) return;
 
-      transactions.unshift({
+      const newMessTx = {
         id: Date.now().toString(),
         type: 'mess',
         amount,
@@ -1559,14 +1613,28 @@
         messPayer: payer,
         settled: false,
         createdAt: new Date().toISOString()
-      });
+      };
 
+      transactions.unshift(newMessTx);
       document.getElementById('quickMessAmount').value = '';
       document.getElementById('quickMessItem').value = '';
       saveData();
+      syncToGoogleSheet('create', newMessTx);
       renderAll();
       renderMessModal();
-      showToast('মেস বাজার খরচ যোগ হয়েছে!');
+      showToast('মেস বাজার খরচ যোগ ও গুগল শিটে সিঙ্ক হয়েছে!');
+    }
+
+    function getMessSettlementText(s) {
+      const perPerson = s.messTotal / 2;
+      const diff = s.messP1 - perPerson;
+      if (Math.abs(diff) < 0.01) {
+        return 'হিসাব সমান আছে';
+      } else if (diff > 0) {
+        return `${messMembers.p2} ➔ ${messMembers.p1}-কে ${formatMoney(diff)} দেবেন`;
+      } else {
+        return `${messMembers.p1} ➔ ${messMembers.p2}-কে ${formatMoney(Math.abs(diff))} দেবেন`;
+      }
     }
 
     function renderMessModal() {
@@ -1582,16 +1650,7 @@
 
       const perPerson = s.messTotal / 2;
       document.getElementById('messModalPerPerson').textContent = formatMoney(perPerson);
-
-      const diff = s.messP1 - perPerson;
-      const noteEl = document.getElementById('messSettlementNote');
-      if (Math.abs(diff) < 0.01) {
-        noteEl.textContent = 'দুইজনের খরচ সমান সমান আছে';
-      } else if (diff > 0) {
-        noteEl.textContent = `${messMembers.p2} ➔ ${messMembers.p1}-কে ${formatMoney(diff)} দেবেন`;
-      } else {
-        noteEl.textContent = `${messMembers.p1} ➔ ${messMembers.p2}-কে ${formatMoney(Math.abs(diff))} দেবেন`;
-      }
+      document.getElementById('messSettlementNote').textContent = getMessSettlementText(s);
 
       const messList = transactions
         .filter(t => t.type === 'mess')
@@ -1605,28 +1664,33 @@
       }
     }
 
-    // Toggle Loan Settled State
+    // Toggle Loan Settled State + Sync to Google Sheet
     function toggleLoanSettled(id) {
       const idx = transactions.findIndex(t => t.id === id);
       if (idx === -1) return;
 
       transactions[idx].settled = !transactions[idx].settled;
+      const updatedLoan = transactions[idx];
       saveData();
+      syncToGoogleSheet('loan_status', updatedLoan);
       renderAll();
-      showToast(transactions[idx].settled ? 'ধার পরিশোধিত (Paid) হিসেবে চিহ্নিত হয়েছে' : 'ধার পুনরায় চলমান করা হয়েছে');
+      showToast(updatedLoan.settled ? 'ধার পরিশোধিত (Paid) হিসেবে চিহ্নিত হয়েছে' : 'ধার পুনরায় চলমান করা হয়েছে');
     }
 
-    // Delete Transaction
+    // Delete Transaction + Sync to Google Sheet
     function deleteTransaction(id) {
+      const targetTx = transactions.find(t => t.id === id) || { id };
       transactions = transactions.filter(t => t.id !== id);
       saveData();
+      syncToGoogleSheet('delete', targetTx);
       renderAll();
       if (!document.getElementById('personalModal').classList.contains('hidden')) renderPersonalModal();
       if (!document.getElementById('messModal').classList.contains('hidden')) renderMessModal();
       showToast('হিসাবটি মুছে ফেলা হয়েছে');
     }
 
-    // Core Financial Calculations (Savings stays independent; Personal Expense deducts from Personal Budget & Main Balance)
+    // Core Financial Calculations:
+    // Total Income card is independent from Personal Expenses; Personal Expenses deduct from Personal Budget.
     function calculateSummary() {
       const currentMonth = getCurrentMonthKey();
       let totalIncome = 0;
@@ -1668,7 +1732,7 @@
         }
       });
 
-      const netBalance = totalIncome - totalPersonal;
+      const netBalance = totalIncome;
 
       return {
         currentMonth,
@@ -1724,6 +1788,7 @@
       document.getElementById('messP1TotalDash').textContent = formatMoney(s.messP1);
       document.getElementById('messP2NameDash').textContent = messMembers.p2;
       document.getElementById('messP2TotalDash').textContent = formatMoney(s.messP2);
+      document.getElementById('messSettlementDashNote').textContent = getMessSettlementText(s);
 
       document.getElementById('loanReceivableDash').textContent = formatMoney(s.activeLoanReceivable);
       document.getElementById('loanPayableDash').textContent = formatMoney(s.activeLoanPayable);
@@ -2064,6 +2129,7 @@
       customLogoPhoto = '';
       renderLogoPhoto();
       saveData();
+      syncToGoogleSheet('clear_all', null);
       toggleResetConfirm(false);
       renderAll();
       showToast('সব হিসাব মুছে ফেলা হয়েছে');
