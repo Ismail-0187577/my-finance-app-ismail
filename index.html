@@ -1401,7 +1401,7 @@
               date,
               messPayer
             };
-            saveData();https://script.google.com/macros/s/AKfycbxlMaTBH2VbSwqCQpJKj53td6FakPsEss6bqEVLognpEZmU6myvpB-uPsaNx1xy-6hl/exec
+            fetch("https://script.google.com/macros/s/AKfycbxlMaTBH2VbSwqCQpJKj53td6FakPsEss6bqEVLognpEZmU6myvpB-uPsaNx1xy-6hl/exec", { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(transactions[idx]) });
             cancelEditMode(true);
             renderAll();
             showToast('হিসাব সফলভাবে আপডেট হয়েছে!');
